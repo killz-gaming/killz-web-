@@ -1,0 +1,453 @@
+<div class="menu-item active" onclick="goGame()">
+  <div class="icon">🎮</div>
+  <p>Game</p>
+</div>
+
+<div class="menu-item" onclick="alert('Fitur Pulsa')">
+  <div class="icon">📱</div>
+  <p>Pulsa</p>
+</div>
+<div class="game-card" onclick="selectGame('Mobile Legends')">
+  <div class="game-icon">🎮</div>
+  <div>
+    <strong>Mobile Legends</strong>
+    <p>Moonton</p>
+  </div>
+</div>
+
+<div class="game-card" onclick="selectGame('Free Fire')">
+  <div class="game-icon">🔥</div>
+  <div>
+    <strong>Free Fire</strong>
+    <p>Garena</p>
+  </div>
+</div>
+<div class="page-header">
+  <button onclick="back()">←</button>
+  <h3 id="gameTitle">Top Up Game</h3>
+</div>
+
+<div class="form-box">
+  <label>ID Game</label>
+  <input type="text" id="gameId" placeholder="Masukkan ID Game">
+
+  <label>Server (jika ada)</label>
+  <input type="text" id="server" placeholder="Contoh: 1234">
+
+  <label>Pilih Diamond</label>
+  <select id="nominal">
+    <option value="86">86 Diamond - Rp20.000</option>
+    <option value="172">172 Diamond - Rp40.000</option>
+    <option value="257">257 Diamond - Rp60.000</option>
+  </select>
+
+  <button onclick="checkout()">Lanjutkan</button>
+
+  <div id="result" class="result"></div>
+</div>
+.form-box{
+  padding:16px;
+}
+
+label{
+  font-size:13px;
+  font-weight:600;
+}
+
+input, select{
+  width:100%;
+  padding:12px;
+  margin:8px 0 16px;
+  border-radius:12px;
+  border:1px solid #ccc;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  background:#1e88e5;
+  color:#fff;
+  font-size:15px;
+}
+
+.result{
+  margin-top:16px;
+  background:#e8f5e9;
+  padding:12px;
+  border-radius:12px;
+  display:none;
+}
+function goGame(){
+  window.location.href = "game.html";
+}
+
+function back(){
+  window.history.back();
+}
+
+function selectGame(game){
+  localStorage.setItem("game", game);
+  window.location.href = "game-detail.html";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const game = localStorage.getItem("game");
+  if(game && document.getElementById("gameTitle")){
+    document.getElementById("gameTitle").innerText = "Top Up " + game;
+  }
+});
+
+function checkout(){
+  const id = document.getElementById("gameId").value;
+  const server = document.getElementById("server").value;
+  const nominal = document.getElementById("nominal").value;
+
+  if(id === ""){
+    alert("ID Game wajib diisi!");
+    return;
+  }
+
+  const result = document.getElementById("result");
+  result.style.display = "block";
+  result.innerHTML = `
+    <strong>✅ Pesanan Dibuat</strong><br>
+    ID: ${id}<br>
+    Server: ${server || "-"}<br>
+    Diamond: ${nominal}<br>
+    <em>Silakan lanjutkan pembayaran</em>
+  `;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page-header">
+  <button onclick="back()">←</button>
+  <h3>Pembayaran</h3>
+</div>
+
+<div class="payment-box">
+  <h4>Ringkasan Pesanan</h4>
+  <p id="summary"></p>
+
+  <h4>Metode Pembayaran</h4>
+
+  <div class="pay-method" onclick="pay('QRIS')">📱 QRIS</div>
+  <div class="pay-method" onclick="pay('DANA')">💙 DANA</div>
+  <div class="pay-method" onclick="pay('OVO')">💜 OVO</div>
+  <div class="pay-method" onclick="pay('GOPAY')">💚 GoPay</div>
+
+  <div id="payResult" class="result"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+.payment-box{
+  padding:16px;
+}
+
+.payment-box h4{
+  margin-bottom:8px;
+}
+
+.pay-method{
+  background:#fff;
+  padding:14px;
+  border-radius:14px;
+  margin-bottom:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);
+  font-weight:600;
+  cursor:pointer;
+}
+function checkout(){
+  const id = document.getElementById("gameId").value;
+  const server = document.getElementById("server").value;
+  const nominal = document.getElementById("nominal").value;
+
+  if(id === ""){
+    alert("ID Game wajib diisi!");
+    return;
+  }
+
+  localStorage.setItem("order",
+    `ID: ${id}<br>Server: ${server || "-"}<br>Diamond: ${nominal}`
+  );
+
+  window.location.href = "payment.html";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const summary = document.getElementById("summary");
+  if(summary){
+    summary.innerHTML = localStorage.getItem("order");
+  }
+});
+
+function pay(method){
+  const result = document.getElementById("payResult");
+  result.style.display = "block";
+  result.innerHTML = `
+    <strong>✅ Pembayaran Dipilih</strong><br>
+    Metode: ${method}<br>
+    <em>Simulasi berhasil</em>
+  `;
+}
+<?php
+$apiKey = "ISI_API_KEY_TRIPAY";
+$merchantCode = "ISI_MERCHANT_CODE";
+$db = new mysqli("localhost","root","","topup_app");
+?>
+<?php
+include 'config.php';
+
+$data = json_decode(file_get_contents("php://input"), true);
+$orderId = "TOPUP".time();
+
+$payload = [
+  'method' => $data['method'],
+  'merchant_ref' => $orderId,
+  'amount' => $data['amount'],
+  'customer_name' => 'User',
+  'order_items' => [
+    [
+      'sku' => 'GAME',
+      'name' => $data['game'],
+      'price' => $data['amount'],
+      'quantity' => 1
+    ]
+  ],
+  'callback_url' => 'https://domainkamu.com/backend/callback.php',
+  'return_url' => 'https://domainkamu.com/success.html'
+];
+
+$curl = curl_init();
+curl_setopt_array($curl, [
+  CURLOPT_URL => "https://tripay.co.id/api/transaction/create",
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_POST => true,
+  CURLOPT_HTTPHEADER => [
+    "Authorization: Bearer $apiKey"
+  ],
+  CURLOPT_POSTFIELDS => http_build_query($payload)
+]);
+
+$response = curl_exec($curl);
+curl_close($curl);
+
+$result = json_decode($response,true);
+
+$db->query("INSERT INTO transactions 
+(order_id,game,game_id,nominal,payment_method)
+VALUES ('$orderId','".$data['game']."','".$data['game_id']."','".$data['amount']."','".$data['method']."')");
+
+echo json_encode($result);
+<?php
+include 'config.php';
+
+$json = json_decode(file_get_contents("php://input"), true);
+
+$order_id = $json['merchant_ref'];
+$status = $json['status']; // PAID / EXPIRED
+
+$db->query("UPDATE transactions SET status='$status' WHERE order_id='$order_id'");
+function payReal(method){
+  fetch("backend/create-payment.php",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({
+      method: method,
+      amount: 20000,
+      game: localStorage.getItem("game"),
+      game_id: "123456"
+    })
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    window.location.href = data.data.checkout_url;
+  });
+}
+<?php
+include '../config.php';
+$data = $db->query("SELECT * FROM transactions ORDER BY id DESC");
+?>
+
+<h2>Admin Panel</h2>
+<table border="1" cellpadding="10">
+<tr>
+  <th>Order ID</th>
+  <th>Game</th>
+  <th>ID Game</th>
+  <th>Nominal</th>
+  <th>Payment</th>
+  <th>Status</th>
+</tr>
+
+<?php while($t = $data->fetch_assoc()){ ?>
+<tr>
+  <td><?= $t['order_id'] ?></td>
+  <td><?= $t['game'] ?></td>
+  <td><?= $t['game_id'] ?></td>
+  <td><?= $t['nominal'] ?></td>
+  <td><?= $t['payment_method'] ?></td>
+  <td><?= $t['status'] ?></td>
+</tr>
+<?php } ?>
+</table>
+ALTER TABLE users 
+ADD created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+<?php
+session_start();
+
+$db = new mysqli("localhost","root","","topup_app");
+if($db->connect_error){
+  die("DB Error");
+}
+
+mysqli_set_charset($db,"utf8mb4");
+?>
+<?php
+include 'config.php';
+
+$username = trim($_POST['username']);
+$password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+
+$stmt = $db->prepare("INSERT INTO users (username,password) VALUES (?,?)");
+$stmt->bind_param("ss",$username,$password);
+$stmt->execute();
+
+header("Location: login.html");
+<?php
+include 'config.php';
+
+$username = $_POST['username'];
+$password = $_POST['password'];
+
+$stmt = $db->prepare("SELECT * FROM users WHERE username=?");
+$stmt->bind_param("s",$username);
+$stmt->execute();
+$result = $stmt->get_result();
+
+$user = $result->fetch_assoc();
+
+if($user && password_verify($password,$user['password'])){
+  $_SESSION['user'] = [
+    'id' => $user['id'],
+    'username' => $user['username'],
+    'role' => $user['role']
+  ];
+
+  if($user['role'] === 'admin'){
+    header("Location: admin/dashboard.php");
+  }else{
+    header("Location: ../index.html");
+  }
+}else{
+  echo "Login gagal";
+}
+<?php
+if(!isset($_SESSION['user'])){
+  header("Location: ../login.html");
+  exit;
+}
+<?php
+include '../config.php';
+include '../middleware.php';
+
+if($_SESSION['user']['role'] !== 'admin'){
+  die("Akses ditolak");
+}
+<?php
+session_start();
+session_destroy();
+header("Location: login.html");
+if($_POST['csrf'] !== $_SESSION['csrf']){
+  die("CSRF detected");
+}
+if($_POST['csrf'] !== $_SESSION['csrf']){
+  die("CSRF detected");
+}
+<?= htmlspecialchars($data, ENT_QUOTES, 'UTF-8') ?>
+ini_set('session.cookie_httponly', 1);
+ini_set('session.use_strict_mode', 1);
+CREATE TABLE otp_codes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  otp VARCHAR(6),
+  expired_at DATETIME
+);
+<input type="text" id="phone" placeholder="08xxxxxxxxxx">
+<button onclick="sendOTP()">Kirim OTP</button>
+<?php
+include 'config.php';
+
+$user_id = $_SESSION['user']['id'];
+$phone = $_POST['phone'];
+
+$otp = rand(100000,999999);
+$expired = date("Y-m-d H:i:s", strtotime("+5 minutes"));
+
+$db->query("DELETE FROM otp_codes WHERE user_id='$user_id'");
+$stmt = $db->prepare("INSERT INTO otp_codes (user_id,otp,expired_at) VALUES (?,?,?)");
+$stmt->bind_param("iss",$user_id,$otp,$expired);
+$stmt->execute();
+$token = "ISI_TOKEN_FONNTE_KAMU";
+
+$message = "🔐 Kode OTP Login\n\nKode kamu: *$otp*\nBerlaku 5 menit.";
+
+$data = [
+  'target' => $phone,
+  'message' => $message
+];
+
+$curl = curl_init();
+curl_setopt_array($curl, [
+  CURLOPT_URL => "https://api.fonnte.com/send",
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_POST => true,
+  CURLOPT_POSTFIELDS => http_build_query($data),
+  CURLOPT_HTTPHEADER => [
+    "Authorization: $token"
+  ],
+]);
+
+$response = curl_exec($curl);
+curl_close($curl);
+<input type="text" id="otp" placeholder="Masukkan OTP">
+<button onclick="verifyOTP()">Verifikasi</button>
+<?php
+include 'config.php';
+
+$user_id = $_SESSION['user']['id'];
+$otp = $_POST['otp'];
+
+$stmt = $db->prepare("SELECT * FROM otp_codes WHERE user_id=? AND otp=? AND expired_at > NOW()");
+$stmt->bind_param("is",$user_id,$otp);
+$stmt->execute();
+$result = $stmt->get_result();
+
+if($result->num_rows > 0){
+  $_SESSION['otp_verified'] = true;
+  $db->query("DELETE FROM otp_codes WHERE user_id='$user_id'");
+  echo "OTP valid";
+}else{
+  echo "OTP salah atau kadaluarsa";
+}
+if(!isset($_SESSION['otp_verified'])){
+  header("Location: otp.html");
+  exit;
+}
+🔐 KODE OTP TOPUP
+
+Kode: 483921
+Berlaku 5 menit
+
+Jangan bagikan ke siapa pun.
